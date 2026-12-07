@@ -6,7 +6,7 @@
                     Welcome back, {{ auth()->user()->name }}
                 </h1>
                 <p class="text-sm text-[#706f6c] dark:text-[#A1A09A]">
-                    You are signed in as {{ auth()->user()->email }}.
+                    You are signed in as {{ auth()->user()->name }}.
                 </p>
             </div>
 

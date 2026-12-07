@@ -12,6 +12,7 @@ describe('login', function (): void {
         $response
             ->assertOk()
             ->assertSee('Log in to your account')
+            ->assertSee('Username')
             ->assertSee(route('login.store'));
     });
 
@@ -23,13 +24,15 @@ describe('login', function (): void {
         $response->assertRedirect(route('dashboard'));
     });
 
-    it('authenticates a user with valid credentials and regenerates the session', function (): void {
-        $user = User::factory()->create();
+    it('authenticates a user with a valid username and password and regenerates the session', function (): void {
+        $user = User::factory()->create([
+            'name' => 'jdoe',
+        ]);
         $this->startSession();
         $previousSessionId = session()->getId();
 
         $response = $this->post(route('login.store'), [
-            'email' => $user->email,
+            'name' => 'jdoe',
             'password' => 'password',
         ]);
 
@@ -40,11 +43,12 @@ describe('login', function (): void {
 
     it('remembers a user when remember me is selected', function (): void {
         $user = User::factory()->create([
+            'name' => 'jdoe',
             'remember_token' => null,
         ]);
 
         $response = $this->post(route('login.store'), [
-            'email' => $user->email,
+            'name' => 'jdoe',
             'password' => 'password',
             'remember' => '1',
         ]);
@@ -57,11 +61,13 @@ describe('login', function (): void {
     });
 
     it('redirects a user to the intended url after logging in', function (): void {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'name' => 'jdoe',
+        ]);
         $this->get(route('dashboard'))->assertRedirect(route('login'));
 
         $response = $this->post(route('login.store'), [
-            'email' => $user->email,
+            'name' => 'jdoe',
             'password' => 'password',
         ]);
 
@@ -70,66 +76,75 @@ describe('login', function (): void {
     });
 
     it('rejects authentication when the password is invalid', function (): void {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'name' => 'jdoe',
+        ]);
 
         $response = $this->from(route('login'))->post(route('login.store'), [
-            'email' => $user->email,
+            'name' => $user->name,
             'password' => 'wrong-password',
         ]);
 
         $response
             ->assertRedirect(route('login'))
             ->assertSessionHasErrors([
-                'email' => trans('auth.failed'),
+                'name' => trans('auth.failed'),
             ]);
         $this->assertGuest();
     });
 
-    it('requires email and password', function (): void {
-        $response = $this->from(route('login'))->post(route('login.store'), []);
+    it('does not authenticate when an email address is provided instead of the username', function (): void {
+        $user = User::factory()->create([
+            'name' => 'jdoe',
+            'email' => 'jdoe@example.com',
+        ]);
 
-        $response
-            ->assertRedirect(route('login'))
-            ->assertSessionHasErrors([
-                'email' => 'The email field is required.',
-                'password' => 'The password field is required.',
-            ]);
-        $this->assertGuest();
-    });
-
-    it('requires a valid email address', function (): void {
         $response = $this->from(route('login'))->post(route('login.store'), [
-            'email' => 'not-an-email',
+            'name' => $user->email,
             'password' => 'password',
         ]);
 
         $response
             ->assertRedirect(route('login'))
             ->assertSessionHasErrors([
-                'email' => 'The email field must be a valid email address.',
+                'name' => trans('auth.failed'),
+            ]);
+        $this->assertGuest();
+    });
+
+    it('requires username and password', function (): void {
+        $response = $this->from(route('login'))->post(route('login.store'), []);
+
+        $response
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors([
+                'name' => 'The username field is required.',
+                'password' => 'The password field is required.',
             ]);
         $this->assertGuest();
     });
 
     it('rate limits authentication after five failed attempts', function (): void {
         Event::fake([Lockout::class]);
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'name' => 'jdoe',
+        ]);
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $this->post(route('login.store'), [
-                'email' => $user->email,
+                'name' => $user->name,
                 'password' => 'wrong-password',
-            ])->assertSessionHasErrors('email');
+            ])->assertSessionHasErrors('name');
         }
 
         $response = $this->from(route('login'))->post(route('login.store'), [
-            'email' => $user->email,
+            'name' => $user->name,
             'password' => 'password',
         ]);
 
         $response
             ->assertRedirect(route('login'))
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors('name');
         $this->assertGuest();
         Event::assertDispatched(Lockout::class);
     });
@@ -152,8 +167,7 @@ describe('dashboard', function (): void {
         $response
             ->assertOk()
             ->assertSee('&lt;script&gt;', false)
-            ->assertDontSee("<script>alert('xss')</script>", false)
-            ->assertSee($user->email);
+            ->assertDontSee("<script>alert('xss')</script>", false);
     });
 });
 
