@@ -13,6 +13,7 @@ describe('login', function (): void {
             ->assertOk()
             ->assertSee('Log in to your account')
             ->assertSee('Username')
+            ->assertSee('favicon.svg')
             ->assertSee(route('login.store'));
     });
 

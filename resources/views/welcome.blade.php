@@ -6,6 +6,9 @@
 
         <title>{{ config('app.name', 'Laravel') }} — Solar Power Operations</title>
 
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+        <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>

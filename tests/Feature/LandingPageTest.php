@@ -8,6 +8,7 @@ it('renders the solar landing page with login links for guests', function (): vo
     $response
         ->assertOk()
         ->assertSee('Harness every ray with precision solar operations.')
+        ->assertSee('favicon.svg')
         ->assertSee(route('login'))
         ->assertDontSee(route('logout'));
 });
