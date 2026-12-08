@@ -14,46 +14,31 @@
     </head>
     <body class="bg-[#FAFAF7] dark:bg-[#0B0D0E] text-[#161614] dark:text-[#EDEDEC] min-h-screen flex flex-col antialiased selection:bg-amber-200 selection:text-amber-950 dark:selection:bg-amber-500/30 dark:selection:text-amber-100">
         <!-- Top Navigation -->
-        <header class="sticky top-0 z-30 border-b border-stone-200/80 dark:border-white/10 bg-[#FAFAF7]/85 dark:bg-[#0B0D0E]/85 backdrop-blur-md">
-            <div class="max-w-6xl mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-                <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 group">
-                    <span class="w-8 h-8 rounded-md bg-amber-500/15 dark:bg-amber-400/15 border border-amber-500/30 dark:border-amber-400/25 flex items-center justify-center text-amber-600 dark:text-amber-400 transition-colors group-hover:bg-amber-500/25">
-                        <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="4" />
-                            <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" />
-                        </svg>
-                    </span>
-                    <span class="font-semibold tracking-tight text-sm sm:text-base text-[#161614] dark:text-[#EDEDEC]">
-                        {{ config('app.name', 'Laravel') }}
-                    </span>
-                </a>
+        @auth
+            <x-navbar />
+        @else
+            <header class="sticky top-0 z-30 border-b border-stone-200/80 dark:border-white/10 bg-[#FAFAF7]/85 dark:bg-[#0B0D0E]/85 backdrop-blur-md">
+                <div class="max-w-6xl mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+                    <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 group">
+                        <span class="w-8 h-8 rounded-md bg-amber-500/15 dark:bg-amber-400/15 border border-amber-500/30 dark:border-amber-400/25 flex items-center justify-center text-amber-600 dark:text-amber-400 transition-colors group-hover:bg-amber-500/25">
+                            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" />
+                            </svg>
+                        </span>
+                        <span class="font-semibold tracking-tight text-sm sm:text-base text-[#161614] dark:text-[#EDEDEC]">
+                            {{ config('app.name', 'Laravel') }}
+                        </span>
+                    </a>
 
-                <nav class="hidden md:flex items-center gap-7 text-sm text-stone-600 dark:text-stone-400">
-                    <a href="#overview" class="hover:text-[#161614] dark:hover:text-white transition-colors">Overview</a>
-                    <a href="#capabilities" class="hover:text-[#161614] dark:hover:text-white transition-colors">Capabilities</a>
-                    <a href="#workflow" class="hover:text-[#161614] dark:hover:text-white transition-colors">How It Works</a>
-                </nav>
+                    <nav class="hidden md:flex items-center gap-7 text-sm text-stone-600 dark:text-stone-400">
+                        <a href="#overview" class="hover:text-[#161614] dark:hover:text-white transition-colors">Overview</a>
+                        <a href="#capabilities" class="hover:text-[#161614] dark:hover:text-white transition-colors">Capabilities</a>
+                        <a href="#workflow" class="hover:text-[#161614] dark:hover:text-white transition-colors">How It Works</a>
+                    </nav>
 
-                @if (Route::has('login'))
-                    <div class="flex items-center gap-3 text-sm">
-                        @auth
-                            <a
-                                href="{{ route('dashboard') }}"
-                                class="inline-flex items-center px-4 py-1.5 rounded-md bg-[#161614] hover:bg-stone-800 text-white dark:bg-amber-400 dark:hover:bg-amber-300 dark:text-stone-950 font-medium transition-colors"
-                            >
-                                Dashboard
-                            </a>
-
-                            <form method="POST" action="{{ route('logout') }}">
-                                @csrf
-                                <button
-                                    type="submit"
-                                    class="inline-flex items-center cursor-pointer px-3.5 py-1.5 rounded-md border border-stone-300 dark:border-white/15 hover:border-stone-400 dark:hover:border-white/30 text-stone-700 dark:text-stone-200 font-medium transition-colors"
-                                >
-                                    Log out
-                                </button>
-                            </form>
-                        @else
+                    @if (Route::has('login'))
+                        <div class="flex items-center gap-3 text-sm">
                             <a
                                 href="{{ route('login') }}"
                                 class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-md bg-[#161614] hover:bg-stone-800 text-white dark:bg-amber-400 dark:hover:bg-amber-300 dark:text-stone-950 font-medium transition-colors"
@@ -63,11 +48,11 @@
                                     <path d="M3.5 8h9M8.5 4l4 4-4 4" />
                                 </svg>
                             </a>
-                        @endauth
-                    </div>
-                @endif
-            </div>
-        </header>
+                        </div>
+                    @endif
+                </div>
+            </header>
+        @endauth
 
         <main class="flex-1">
             <!-- Hero Section -->
