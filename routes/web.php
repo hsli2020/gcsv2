@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\User\PasswordController;
+use App\Http\Controllers\User\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -37,7 +39,9 @@ Route::middleware('auth')->group(function (): void {
 
     Route::view('/project/ottawasnow', 'pages.placeholder', ['section' => 'Others', 'title' => 'Ottawa Snow Project'])->name('project.ottawasnow');
 
-    Route::view('/user/profile', 'pages.placeholder', ['section' => 'Profile', 'title' => 'Profile'])->name('user.profile');
+    Route::get('/user/profile', [ProfileController::class, 'edit'])->name('user.profile');
+    Route::patch('/user/profile', [ProfileController::class, 'update'])->name('user.profile.update');
+    Route::put('/user/password', [PasswordController::class, 'update'])->name('user.password.update');
     Route::view('/user/change-password', 'pages.placeholder', ['section' => 'Profile', 'title' => 'Change Password'])->name('user.change-password');
     Route::view('/user/manage', 'pages.placeholder', ['section' => 'Profile', 'title' => 'User Management'])->name('user.manage');
 
