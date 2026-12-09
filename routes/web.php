@@ -43,7 +43,9 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/user/profile', [ProfileController::class, 'update'])->name('user.profile.update');
     Route::put('/user/password', [PasswordController::class, 'update'])->name('user.password.update');
     Route::view('/user/change-password', 'pages.placeholder', ['section' => 'Profile', 'title' => 'Change Password'])->name('user.change-password');
-    Route::view('/user/manage', 'pages.placeholder', ['section' => 'Profile', 'title' => 'User Management'])->name('user.manage');
+    Route::view('/user/manage', 'pages.placeholder', ['section' => 'Profile', 'title' => 'User Management'])
+        ->middleware('admin')
+        ->name('user.manage');
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });
