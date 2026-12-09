@@ -23,6 +23,7 @@
 /public/deploy.php
 /storage/*.key
 /storage/pail
+/storage/data
 /vendor
 _ide_helper.php
 Homestead.json
