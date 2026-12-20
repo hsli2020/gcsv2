@@ -1,4 +1,8 @@
+import { initProjectMapPage } from './project-map';
+
 document.addEventListener('DOMContentLoaded', () => {
+    initProjectMapPage();
+
     const dropdowns = Array.from(document.querySelectorAll('[data-dropdown]'));
     const mobileToggle = document.querySelector('[data-mobile-menu-toggle]');
     const mobileMenu = document.querySelector('[data-mobile-menu]');

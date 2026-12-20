@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Project\ProjectMapController;
 use App\Http\Controllers\User\PasswordController;
 use App\Http\Controllers\User\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -34,7 +35,7 @@ Route::middleware('auth')->group(function (): void {
     Route::view('/project/export-combiner', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Combiner Data Exporting'])->name('project.export-combiner');
     Route::view('/project/compare', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Analytic Tool'])->name('project.compare');
     Route::view('/project/alert', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Smart Alerts'])->name('project.alert');
-    Route::view('/project/map', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Sites Map'])->name('project.map');
+    Route::get('/project/map', ProjectMapController::class)->name('project.map');
     Route::view('/project/analysis', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Analysis'])->name('project.analysis');
 
     Route::view('/project/ottawasnow', 'pages.placeholder', ['section' => 'Others', 'title' => 'Ottawa Snow Project'])->name('project.ottawasnow');
