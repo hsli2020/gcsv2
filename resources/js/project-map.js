@@ -61,7 +61,7 @@ const buildInfoWindowContent = (location) => {
     }
 
     const mapsLink = document.createElement('a');
-    mapsLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${location.lat},${location.lng}`)}`;
+    mapsLink.href = `https://www.google.com/maps/search/?api=1&hl=en&query=${encodeURIComponent(`${location.lat},${location.lng}`)}`;
     mapsLink.target = '_blank';
     mapsLink.rel = 'noopener noreferrer';
     mapsLink.textContent = 'Open in Google Maps';
@@ -298,7 +298,7 @@ export function initProjectMapPage() {
 
     if (! existingScript) {
         const script = document.createElement('script');
-        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&callback=initProjectMap&loading=async`;
+        script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&language=en&region=CA&callback=initProjectMap&loading=async`;
         script.async = true;
         script.defer = true;
         script.dataset.googleMapsScript = 'true';
