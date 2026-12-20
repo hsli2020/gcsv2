@@ -47,5 +47,9 @@ Route::middleware('auth')->group(function (): void {
         ->middleware('admin')
         ->name('user.manage');
 
+    Route::view('/project/manage', 'pages.placeholder', ['section' => 'Profile', 'title' => 'Project Management'])
+        ->middleware('admin')
+        ->name('project.manage');
+
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });

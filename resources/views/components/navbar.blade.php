@@ -74,6 +74,7 @@
         ['label' => 'Change Password', 'href' => route('user.change-password'), 'active' => request()->routeIs('user.change-password')],
         ['type' => 'divider'],
         ['label' => 'User Management', 'href' => route('user.manage'), 'active' => request()->routeIs('user.manage')],
+        ['label' => 'Project Management', 'href' => route('project.manage'), 'active' => request()->routeIs('project.manage')],
         ['type' => 'divider'],
         ['type' => 'logout', 'label' => 'Log out'],
     ];
