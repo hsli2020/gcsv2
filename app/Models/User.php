@@ -14,16 +14,10 @@ use Illuminate\Notifications\Notifiable;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
+    public const ADMIN = 1;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
-
-    /**
-     * Determine whether the user has the administrator role.
-     */
-    public function isAdmin(): bool
-    {
-        return $this->role === 1;
-    }
 
     /**
      * Get the attributes that should be cast.
@@ -37,5 +31,30 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => 'integer',
         ];
+    }
+
+    public function settings(): HasOne
+    {
+        return $this->hasOne(UserSettings::class);
+    }
+
+    public function projects()
+    {
+        $projects = $this->settings->projects;
+        return parseNumberRanges($projects);
+    }
+
+    /**
+     * Determine whether the user has the administrator role.
+     */
+    public function isAdmin(): bool
+    {
+      //return $this->role === 1;
+        return $this->role == self::ADMIN;
+    }
+
+    public function isNotAdmin(): bool
+    {
+        return $this->role != self::ADMIN;
     }
 }
