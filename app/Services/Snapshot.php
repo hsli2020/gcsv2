@@ -2,134 +2,146 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\DB;
-
 use App\Models\Project;
+use Illuminate\Support\Facades\DB;
 
 class Snapshot
 {
-    public static function make()
+    public static function make(): self
     {
-        return new self();
+        return new self;
     }
 
-    // site=all|gm|rooftop
-    public function load($sites = 'all')
+    /**
+     * Load snapshot data filtered by site type ('all', 'gm', or 'rooftop').
+     *
+     * @return array{rows: array<int, object>, total: array{current_power: string, project_size_ac: string, average_irradiance: string, performance: string}}
+     */
+    public function load(string $sites = 'all'): array
     {
-        /**
-         * $empty = [
-         *     'rows'  => [],
-         *     'total' => [
-         *         'current_power' => '',
-         *         'project_size_ac' => '',
-         *         'average_irradiance' => '',
-         *         'performance' => '',
-         *     ]
-         * ];
-         */
-
         $result = DB::table('snapshot')
-            ->when($sites, function($query, $sites) {
-                if (in_array($sites, ['gm', 'rooftop'])) {
-                    $query->where('project_type', $sites);
-                }
+            ->when(in_array($sites, ['gm', 'rooftop'], true), function ($query) use ($sites): void {
+                $query->where('project_type', $sites);
             })
             ->orderBy('project_type')
+            ->orderBy('project_name')
             ->get();
 
-#       $user = auth()->user();
-
-#       $userProjects = User::getUserProjects($user->id);
-
-        $totalPower = 0;
-        $totalProjectSizeAC = 0;
-        $averageIrradiance = 0;
-
-        $data = [];
-        foreach ($result as $key => $val) {
-            $projectId = $val->project_id;
-#           if (!in_array($projectId, $userProjects)) {
-#               continue; // current user doesn't have permission to the project
-#           }
-
-            $result[$key]->error = [];
-
-            // check if GCPR is too low
-            $gcpr = intval($val->GCPR);
-            if ($gcpr >= 200) {
-               #$result[$key]['error']['GCPR'] = 'WARN-3';
-            }
-            else if ($gcpr >= 90) {
-                $result[$key]->error['GCPR'] = '';
-            }
-            else if ($gcpr >= 80) {
-                $result[$key]->error['GCPR'] = 'WARN-1';
-            }
-            else if ($gcpr >= 65) {
-                $result[$key]->error['GCPR'] = 'WARN-2';
-            }
-            else { // ($gcpr < 65)
-                $result[$key]->error['GCPR'] = 'WARN-4';
-            }
-
-            // check if irradiance is too low
-           #$result[$key]['error']['current_power'] = 1;
-            $irr = 1000*$val->current_power / $val->project_size_ac;
-            if ($irr > 100 && $val->irradiance < ($irr/2)) {
-                $result[$key]->error['irradiance'] = 'WARN-3';
-            }
-
-            // check if current_power is too low
-           #if ($val['current_power'] < 2 && $val['irradiance'] >= 100) {
-           #    $result[$key]['error']['inverters_generating'] = 'red';
-           #} else if ($val['current_power'] < 4) {
-           #    list($a, $b) = explode('/', $val['inverters_generating']);
-           #    $result[$key]['inverters_generating'] = "0/$b";
-           #}
-
-            // highlight inverters_generating if something is wrong
-            if ($val->current_power < 4) {
-                list($a, $b) = explode('/', $val->inverters_generating);
-                $result[$key]->inverters_generating = "0/$b";
-            }
-            list($a, $b) = explode('/', $val->inverters_generating);
-            if ($a < $b) {
-                $result[$key]->error['inverters_generating'] = 'WARN-4';
-            }
-
-            // highlight devices_communicating if something is wrong
-            list($a, $b) = explode('/', $val->devices_communicating);
-            if ($a < $b) {
-                $result[$key]->error['devices_communicating'] = 'WARN-4';
-            }
-
-            $totalPower         += $val->current_power;
-            $totalProjectSizeAC += $val->project_size_ac;
-            $averageIrradiance  += $val->irradiance;
-
-            $result[$key]->project_size_ac = number_format($val->project_size_ac);
-            $result[$key]->current_power   = number_format($val->current_power);
-
-           #$result[$key]->error['last_com'] = 1;
-           #$result[$key]->error['Avg_Irradiance_POA'] = 1;
-           #$result[$key]->error['Avg_Module_Temp'] = 1;
-           #$result[$key]->error['Measured_Energy'] = 1;
-
-            // Get camera link
-            $project = Project::find($projectId);
-            if (isset($project->cameraLink)) {
-                $result[$key]->camera_link = $project->cameraLink;
-            }
-
-            $data[$key] = $result[$key];
+        if ($result->isEmpty()) {
+            return [
+                'rows' => [],
+                'total' => [
+                    'current_power' => '0',
+                    'project_size_ac' => '0',
+                    'average_irradiance' => '0',
+                    'performance' => '0',
+                ],
+            ];
         }
 
-        $total['current_power']      = number_format($totalPower);
-        $total['project_size_ac']    = number_format($totalProjectSizeAC);
-        $total['average_irradiance'] = number_format($averageIrradiance/count($result));
-        $total['performance']        = number_format($totalPower / $totalProjectSizeAC * 100);
+        $projectsById = Project::query()
+            ->whereIn('id', $result->pluck('project_id')->filter()->all())
+            ->get()
+            ->keyBy('id');
 
-        return [ 'rows' => $data, 'total' => $total ];
+        $totalPower = 0.0;
+        $totalProjectSizeAC = 0.0;
+        $totalIrradiance = 0.0;
+
+        $data = [];
+        foreach ($result as $row) {
+            $projectId = $row->project_id;
+            $currentPower = (float) $row->current_power;
+            $projectSizeAc = (float) $row->project_size_ac;
+            $irradiance = (float) $row->irradiance;
+
+            $row->error = [];
+
+            // Check if GCPR is too low.
+            $gcpr = (int) $row->GCPR;
+            if ($gcpr >= 200) {
+                // High outlier ignored
+            } elseif ($gcpr >= 90) {
+                $row->error['GCPR'] = '';
+            } elseif ($gcpr >= 80) {
+                $row->error['GCPR'] = 'WARN-1';
+            } elseif ($gcpr >= 65) {
+                $row->error['GCPR'] = 'WARN-2';
+            } else {
+                $row->error['GCPR'] = 'WARN-4';
+            }
+
+            // Check if irradiance is too low relative to power output.
+            if ($projectSizeAc > 0) {
+                $irr = 1000 * $currentPower / $projectSizeAc;
+                if ($irr > 100 && $irradiance < ($irr / 2)) {
+                    $row->error['irradiance'] = 'WARN-3';
+                }
+            }
+
+            // Highlight inverters_generating if something is wrong.
+            [$generatingInverters, $totalInverters] = $this->parseRatio((string) $row->inverters_generating);
+            if ($currentPower < 4) {
+                $generatingInverters = 0;
+                $row->inverters_generating = "0/{$totalInverters}";
+            }
+            if ($generatingInverters < $totalInverters) {
+                $row->error['inverters_generating'] = 'WARN-4';
+            }
+
+            // Highlight devices_communicating if something is wrong.
+            [$communicatingDevices, $totalDevices] = $this->parseRatio((string) $row->devices_communicating);
+            if ($communicatingDevices < $totalDevices) {
+                $row->error['devices_communicating'] = 'WARN-4';
+            }
+
+            $totalPower += $currentPower;
+            $totalProjectSizeAC += $projectSizeAc;
+            $totalIrradiance += $irradiance;
+
+            $row->raw_gcpr = $gcpr;
+            $row->raw_project_size_ac = $projectSizeAc;
+            $row->raw_current_power = $currentPower;
+            $row->raw_irradiance = $irradiance;
+            $row->raw_inverters_generating = $generatingInverters;
+            $row->raw_devices_communicating = $communicatingDevices;
+
+            $row->project_size_ac = number_format($projectSizeAc);
+            $row->current_power = number_format($currentPower);
+
+            $project = $projectsById->get($projectId);
+            $cameraLink = $project?->cameraLink ?? (is_array($project?->extra) ? ($project->extra['cameraLink'] ?? null) : null);
+            if (is_string($cameraLink) && $cameraLink !== '') {
+                $row->camera_link = $cameraLink;
+            }
+
+            $data[] = $row;
+        }
+
+        $rowCount = count($data);
+        $total = [
+            'current_power' => number_format($totalPower),
+            'project_size_ac' => number_format($totalProjectSizeAC),
+            'average_irradiance' => number_format($rowCount > 0 ? $totalIrradiance / $rowCount : 0),
+            'performance' => number_format($totalProjectSizeAC > 0 ? ($totalPower / $totalProjectSizeAC * 100) : 0),
+        ];
+
+        return ['rows' => $data, 'total' => $total];
+    }
+
+    /**
+     * Parse a "working/total" ratio string into integer parts.
+     *
+     * @return array{0: int, 1: int}
+     */
+    protected function parseRatio(string $ratio): array
+    {
+        $parts = explode('/', $ratio, 2);
+
+        return [
+            (int) ($parts[0] ?? 0),
+            (int) ($parts[1] ?? 0),
+        ];
     }
 
     public function generate()
@@ -149,27 +161,27 @@ class Snapshot
             $sizeAC = $project->capacityAC;
             $camera = count($project->getCameras());
 
-            $GCPR                 = $this->getGCPR($project);
-            $currentPower         = $this->getCurrentPower($project);
-            $irradiance           = $this->getIrradiance($project);
-            $temperature          = $this->getTemperature($project);
-            $invertersGenerating  = $this->getGeneratingInverters($project, $currentPower, $irradiance);
+            $GCPR = $this->getGCPR($project);
+            $currentPower = $this->getCurrentPower($project);
+            $irradiance = $this->getIrradiance($project);
+            $temperature = $this->getTemperature($project);
+            $invertersGenerating = $this->getGeneratingInverters($project, $currentPower, $irradiance);
             $devicesCommunicating = $this->getCommunicatingDevices($project);
-            $lastCom              = $this->getLastCom($project);
+            $lastCom = $this->getLastCom($project);
 
-            $sql = "REPLACE INTO snapshot SET"
-                 . " project_id = $id,"
-                 . " project_name = '$name',"
-                 . " project_size_ac = '$sizeAC',"
-                 . " project_type = '$type',"
-                 . " GCPR = '$GCPR',"
-                 . " current_power = '$currentPower',"
-                 . " irradiance = '$irradiance',"
-                 . " temperature = '$temperature',"
-                 . " inverters_generating = '$invertersGenerating',"
-                 . " devices_communicating = '$devicesCommunicating',"
-                 . " camera = '$camera',"
-                 . " last_com = '$lastCom'";
+            $sql = 'REPLACE INTO snapshot SET'
+                 ." project_id = $id,"
+                 ." project_name = '$name',"
+                 ." project_size_ac = '$sizeAC',"
+                 ." project_type = '$type',"
+                 ." GCPR = '$GCPR',"
+                 ." current_power = '$currentPower',"
+                 ." irradiance = '$irradiance',"
+                 ." temperature = '$temperature',"
+                 ." inverters_generating = '$invertersGenerating',"
+                 ." devices_communicating = '$devicesCommunicating',"
+                 ." camera = '$camera',"
+                 ." last_com = '$lastCom'";
 
             DB::statement($sql);
         }
@@ -178,24 +190,28 @@ class Snapshot
     protected function getGCPR($project)
     {
         $pr = $project->getPR();
+
         return round($pr * 100).'%';
     }
 
     protected function getCurrentPower($project)
     {
         $kw = $project->getSnapshotKW();
+
         return round($kw);
     }
 
     protected function getIrradiance($project)
     {
         $irr = $project->getSnapshotIRR();
+
         return round($irr);
     }
 
     protected function getTemperature($project)
     {
         $oat = $project->getSnapshotOAT();
+
         return round($oat);
     }
 
@@ -221,7 +237,7 @@ class Snapshot
 
     protected function getLastCom($project)
     {
-        //return $project->getSnapshotTime();
+        // return $project->getSnapshotTime();
         return $project->getLatestTime();
     }
 }

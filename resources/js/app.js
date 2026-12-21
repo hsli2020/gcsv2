@@ -186,4 +186,50 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    document.querySelectorAll('table[data-sortable-table]').forEach((table) => {
+        const tbody = table.querySelector('tbody');
+        const headers = Array.from(table.querySelectorAll('th[data-sort-col]'));
+
+        if (! tbody || headers.length === 0) {
+            return;
+        }
+
+        headers.forEach((header) => {
+            header.addEventListener('click', () => {
+                const colIndex = Number(header.dataset.sortCol);
+                const sortType = header.dataset.sortType || 'text';
+                const currentDir = header.dataset.sortDir === 'asc' ? 'desc' : 'asc';
+
+                headers.forEach((h) => {
+                    delete h.dataset.sortDir;
+                    h.removeAttribute('aria-sort');
+                });
+
+                header.dataset.sortDir = currentDir;
+                header.setAttribute('aria-sort', currentDir === 'asc' ? 'ascending' : 'descending');
+
+                const rows = Array.from(tbody.querySelectorAll('tr')).filter((tr) => tr.children.length > colIndex);
+
+                rows.sort((rowA, rowB) => {
+                    const cellA = rowA.children[colIndex];
+                    const cellB = rowB.children[colIndex];
+                    const valA = cellA?.dataset.sortValue ?? cellA?.textContent?.trim() ?? '';
+                    const valB = cellB?.dataset.sortValue ?? cellB?.textContent?.trim() ?? '';
+
+                    let comparison = 0;
+
+                    if (sortType === 'number') {
+                        comparison = Number(valA) - Number(valB);
+                    } else {
+                        comparison = String(valA).localeCompare(String(valB));
+                    }
+
+                    return currentDir === 'asc' ? comparison : -comparison;
+                });
+
+                rows.forEach((row) => tbody.appendChild(row));
+            });
+        });
+    });
 });

@@ -1,11 +1,11 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Project\ProjectMapController;
 use App\Http\Controllers\User\PasswordController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\UserManagementController;
-use App\Http\Controllers\Dashboard\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -17,8 +17,12 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/dashboard/view/{mode}', [DashboardController::class, 'view'])->name('dashboard.view');
-    Route::get('/dashboard/sites/{type}', [DashboardController::class, 'sites'])->name('dashboard.sites');
+    Route::get('/dashboard/view/{mode}', [DashboardController::class, 'view'])
+        ->whereIn('mode', DashboardController::VALID_MODES)
+        ->name('dashboard.view');
+    Route::get('/dashboard/sites/{type}', [DashboardController::class, 'sites'])
+        ->whereIn('type', DashboardController::VALID_SITES)
+        ->name('dashboard.sites');
 
     Route::view('/project/gmcamera', 'pages.placeholder', ['section' => 'Camera', 'title' => 'GM Camera'])->name('project.gmcamera');
     Route::view('/project/camera/45-progress', 'pages.placeholder', ['section' => 'Camera', 'title' => '45 Progress'])->name('project.camera.45-progress');

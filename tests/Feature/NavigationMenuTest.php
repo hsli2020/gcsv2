@@ -3,11 +3,6 @@
 use App\Models\User;
 
 dataset('authenticated menu routes', [
-    'dashboard full view' => ['/dashboard/full', 'Full View'],
-    'dashboard compact view' => ['/dashboard/compact', 'Compact View'],
-    'dashboard all sites' => ['/dashboard/sites/all', 'All Sites'],
-    'dashboard gm sites' => ['/dashboard/sites/gm', 'GM Sites'],
-    'dashboard rooftop sites' => ['/dashboard/sites/rooftop', 'Rooftop Sites'],
     'camera gm camera' => ['/project/gmcamera', 'GM Camera'],
     'camera 45 progress' => ['/project/camera/45-progress', '45 Progress'],
     'camera 1485 lasalle' => ['/project/camera/1485-lasalle', '1485 Lasalle'],
@@ -68,11 +63,11 @@ it('displays all dropdown menu items and external camera links on authenticated 
     $response
         ->assertOk()
         ->assertSeeInOrder(['Home', 'Dashboard', 'Camera', 'Report', 'Tools', 'Others', 'Profile'])
-        ->assertSee(route('dashboard.full'))
-        ->assertSee(route('dashboard.compact'))
-        ->assertSee(route('dashboard.sites.all'))
-        ->assertSee(route('dashboard.sites.gm'))
-        ->assertSee(route('dashboard.sites.rooftop'))
+        ->assertSee(route('dashboard.view', ['mode' => 'full']))
+        ->assertSee(route('dashboard.view', ['mode' => 'compact']))
+        ->assertSee(route('dashboard.sites', ['type' => 'all']))
+        ->assertSee(route('dashboard.sites', ['type' => 'gm']))
+        ->assertSee(route('dashboard.sites', ['type' => 'rooftop']))
         ->assertSee(route('project.gmcamera'))
         ->assertSee(route('project.camera.45-progress'))
         ->assertSee(route('project.camera.1485-lasalle'))

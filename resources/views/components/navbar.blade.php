@@ -1,15 +1,19 @@
 @php
+    $isDashboardRoute = request()->routeIs('dashboard');
+    $currentDashboardMode = request()->cookie('mode', 'full');
+    $currentDashboardSites = request()->cookie('sites', 'all');
+
     $navGroups = [
         [
             'label' => 'Dashboard',
             'active' => request()->routeIs('dashboard', 'dashboard.*'),
             'items' => [
-                ['label' => 'Full View', 'href' => '/dashboard/view/full', 'active' => request()->routeIs('/dashboard/full')],
-                ['label' => 'Compact View', 'href' => '/dashboard/view/compact', 'active' => request()->routeIs('/dashboard/compact')],
+                ['label' => 'Full View', 'href' => route('dashboard.view', ['mode' => 'full']), 'active' => $isDashboardRoute && $currentDashboardMode !== 'compact'],
+                ['label' => 'Compact View', 'href' => route('dashboard.view', ['mode' => 'compact']), 'active' => $isDashboardRoute && $currentDashboardMode === 'compact'],
                 ['type' => 'divider'],
-                ['label' => 'All Sites', 'href' => '/dashboard/sites/all', 'active' => request()->routeIs('/dashboard/sites/all')],
-                ['label' => 'GM Sites', 'href' => 'dashboard/sites/gm', 'active' => request()->routeIs('/dashboard/sites/gm')],
-                ['label' => 'Rooftop Sites', 'href' => '/dashboard/sites/rooftop', 'active' => request()->routeIs('/dashboard/sites/rooftop')],
+                ['label' => 'All Sites', 'href' => route('dashboard.sites', ['type' => 'all']), 'active' => $isDashboardRoute && ! in_array($currentDashboardSites, ['gm', 'rooftop'], true)],
+                ['label' => 'GM Sites', 'href' => route('dashboard.sites', ['type' => 'gm']), 'active' => $isDashboardRoute && $currentDashboardSites === 'gm'],
+                ['label' => 'Rooftop Sites', 'href' => route('dashboard.sites', ['type' => 'rooftop']), 'active' => $isDashboardRoute && $currentDashboardSites === 'rooftop'],
             ],
         ],
         [
@@ -68,7 +72,7 @@
         ],
     ];
 
-    $profileActive = request()->routeIs('user.*');
+    $profileActive = request()->routeIs('user.*', 'project.manage');
     $profileItems = [
         ['label' => 'Profile', 'href' => route('user.profile'), 'active' => request()->routeIs('user.profile')],
         ['label' => 'Change Password', 'href' => route('user.change-password'), 'active' => request()->routeIs('user.change-password')],
