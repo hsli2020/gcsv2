@@ -4,12 +4,12 @@
             'label' => 'Dashboard',
             'active' => request()->routeIs('dashboard', 'dashboard.*'),
             'items' => [
-                ['label' => 'Full View', 'href' => route('dashboard.full'), 'active' => request()->routeIs('dashboard.full')],
-                ['label' => 'Compact View', 'href' => route('dashboard.compact'), 'active' => request()->routeIs('dashboard.compact')],
+                ['label' => 'Full View', 'href' => '/dashboard/view/full', 'active' => request()->routeIs('/dashboard/full')],
+                ['label' => 'Compact View', 'href' => '/dashboard/view/compact', 'active' => request()->routeIs('/dashboard/compact')],
                 ['type' => 'divider'],
-                ['label' => 'All Sites', 'href' => route('dashboard.sites.all'), 'active' => request()->routeIs('dashboard.sites.all')],
-                ['label' => 'GM Sites', 'href' => route('dashboard.sites.gm'), 'active' => request()->routeIs('dashboard.sites.gm')],
-                ['label' => 'Rooftop Sites', 'href' => route('dashboard.sites.rooftop'), 'active' => request()->routeIs('dashboard.sites.rooftop')],
+                ['label' => 'All Sites', 'href' => '/dashboard/sites/all', 'active' => request()->routeIs('/dashboard/sites/all')],
+                ['label' => 'GM Sites', 'href' => 'dashboard/sites/gm', 'active' => request()->routeIs('/dashboard/sites/gm')],
+                ['label' => 'Rooftop Sites', 'href' => '/dashboard/sites/rooftop', 'active' => request()->routeIs('/dashboard/sites/rooftop')],
             ],
         ],
         [

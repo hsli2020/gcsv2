@@ -5,6 +5,7 @@ use App\Http\Controllers\Project\ProjectMapController;
 use App\Http\Controllers\User\PasswordController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\UserManagementController;
+use App\Http\Controllers\Dashboard\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -15,12 +16,9 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware('auth')->group(function (): void {
-    Route::view('/dashboard', 'dashboard')->name('dashboard');
-    Route::view('/dashboard/full', 'pages.placeholder', ['section' => 'Dashboard', 'title' => 'Full View'])->name('dashboard.full');
-    Route::view('/dashboard/compact', 'pages.placeholder', ['section' => 'Dashboard', 'title' => 'Compact View'])->name('dashboard.compact');
-    Route::view('/dashboard/sites/all', 'pages.placeholder', ['section' => 'Dashboard', 'title' => 'All Sites'])->name('dashboard.sites.all');
-    Route::view('/dashboard/sites/gm', 'pages.placeholder', ['section' => 'Dashboard', 'title' => 'GM Sites'])->name('dashboard.sites.gm');
-    Route::view('/dashboard/sites/rooftop', 'pages.placeholder', ['section' => 'Dashboard', 'title' => 'Rooftop Sites'])->name('dashboard.sites.rooftop');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/view/{mode}', [DashboardController::class, 'view'])->name('dashboard.view');
+    Route::get('/dashboard/sites/{type}', [DashboardController::class, 'sites'])->name('dashboard.sites');
 
     Route::view('/project/gmcamera', 'pages.placeholder', ['section' => 'Camera', 'title' => 'GM Camera'])->name('project.gmcamera');
     Route::view('/project/camera/45-progress', 'pages.placeholder', ['section' => 'Camera', 'title' => '45 Progress'])->name('project.camera.45-progress');
