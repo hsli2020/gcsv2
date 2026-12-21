@@ -70,7 +70,7 @@
         <section
             id="create-user-panel"
             @class([
-                'rounded-xl bg-white dark:bg-[#161615] border border-stone-200/90 dark:border-white/10 p-6 shadow-xs flex flex-col gap-5',
+                'rounded-xl bg-gray-100 dark:bg-[#161615] border border-stone-200/90 dark:border-white/10 p-6 shadow-xs flex flex-col gap-5',
                 'hidden' => ! $showCreateForm,
             ])
         >
@@ -364,7 +364,9 @@
                                             <form
                                                 method="POST"
                                                 action="{{ route('user.manage.destroy', $managedUser) }}"
-                                                data-confirm="Delete user &quot;{{ $managedUser->name }}&quot;? This action cannot be undone."
+                                                data-confirm-title="Delete User"
+                                                data-confirm="Are you sure you want to delete user &quot;{{ $managedUser->name }}&quot;? This action cannot be undone."
+                                                data-confirm-button="Delete User"
                                             >
                                                 @csrf
                                                 @method('DELETE')

@@ -56,6 +56,8 @@ describe('index', function (): void {
             ])
             ->assertSee('admin_user')
             ->assertSee('disabled_user')
+            ->assertSee('data-confirm-modal', false)
+            ->assertSee('data-confirm-title="Delete User"', false)
             ->assertSee('&lt;script&gt;', false)
             ->assertDontSee("<script>alert('xss')</script>", false);
     });

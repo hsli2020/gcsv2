@@ -44,5 +44,9 @@
         <main class="flex-1 flex items-center justify-center px-6 py-10 lg:px-8">
             {{ $slot }}
         </main>
+
+        @auth
+            <x-confirm-modal />
+        @endauth
     </body>
 </html>

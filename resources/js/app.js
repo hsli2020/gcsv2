@@ -74,8 +74,73 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    const confirmModal = document.querySelector('[data-confirm-modal]');
+    const confirmBackdrop = confirmModal?.querySelector('[data-confirm-backdrop]');
+    const confirmTitle = confirmModal?.querySelector('[data-confirm-title]');
+    const confirmMessage = confirmModal?.querySelector('[data-confirm-message]');
+    const confirmCancel = confirmModal?.querySelector('[data-confirm-cancel]');
+    const confirmAccept = confirmModal?.querySelector('[data-confirm-accept]');
+
+    let pendingConfirmForm = null;
+    let lastFocusedBeforeModal = null;
+
+    const closeConfirmModal = () => {
+        if (! confirmModal || confirmModal.classList.contains('hidden')) {
+            return;
+        }
+
+        confirmModal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+        pendingConfirmForm = null;
+
+        if (lastFocusedBeforeModal instanceof HTMLElement) {
+            lastFocusedBeforeModal.focus();
+        }
+
+        lastFocusedBeforeModal = null;
+    };
+
+    const openConfirmModal = (form) => {
+        if (! confirmModal) {
+            return;
+        }
+
+        pendingConfirmForm = form;
+        lastFocusedBeforeModal = document.activeElement;
+
+        if (confirmTitle) {
+            confirmTitle.textContent = form.getAttribute('data-confirm-title') || 'Confirm Action';
+        }
+
+        if (confirmMessage) {
+            confirmMessage.textContent = form.getAttribute('data-confirm') || 'Are you sure you want to continue?';
+        }
+
+        if (confirmAccept) {
+            confirmAccept.textContent = form.getAttribute('data-confirm-button') || 'Confirm';
+        }
+
+        confirmModal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        confirmCancel?.focus();
+    };
+
+    confirmCancel?.addEventListener('click', closeConfirmModal);
+    confirmBackdrop?.addEventListener('click', closeConfirmModal);
+
+    confirmAccept?.addEventListener('click', () => {
+        const formToSubmit = pendingConfirmForm;
+        closeConfirmModal();
+
+        if (formToSubmit) {
+            formToSubmit.dataset.confirmed = 'true';
+            formToSubmit.submit();
+        }
+    });
+
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
+            closeConfirmModal();
             closeAllDropdowns();
 
             if (mobileMenu && mobileToggle) {
@@ -109,10 +174,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('form[data-confirm]').forEach((form) => {
         form.addEventListener('submit', (event) => {
+            if (form.dataset.confirmed === 'true') {
+                return;
+            }
+
             const message = form.getAttribute('data-confirm');
 
-            if (message && ! window.confirm(message)) {
+            if (message && confirmModal) {
                 event.preventDefault();
+                openConfirmModal(form);
             }
         });
     });
