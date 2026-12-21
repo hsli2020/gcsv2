@@ -76,6 +76,24 @@ describe('login', function (): void {
         $this->assertAuthenticatedAs($user);
     });
 
+    it('rejects authentication when the account is inactive', function (): void {
+        $user = User::factory()->inactive()->create([
+            'name' => 'jdoe',
+        ]);
+
+        $response = $this->from(route('login'))->post(route('login.store'), [
+            'name' => $user->name,
+            'password' => 'password',
+        ]);
+
+        $response
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors([
+                'name' => trans('auth.failed'),
+            ]);
+        $this->assertGuest();
+    });
+
     it('rejects authentication when the password is invalid', function (): void {
         $user = User::factory()->create([
             'name' => 'jdoe',

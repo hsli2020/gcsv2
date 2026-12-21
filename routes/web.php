@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Project\ProjectMapController;
 use App\Http\Controllers\User\PasswordController;
 use App\Http\Controllers\User\ProfileController;
+use App\Http\Controllers\User\UserManagementController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -44,13 +45,16 @@ Route::middleware('auth')->group(function (): void {
     Route::patch('/user/profile', [ProfileController::class, 'update'])->name('user.profile.update');
     Route::put('/user/password', [PasswordController::class, 'update'])->name('user.password.update');
     Route::view('/user/change-password', 'pages.placeholder', ['section' => 'Profile', 'title' => 'Change Password'])->name('user.change-password');
-    Route::view('/user/manage', 'pages.placeholder', ['section' => 'Profile', 'title' => 'User Management'])
-        ->middleware('admin')
-        ->name('user.manage');
+    Route::middleware('admin')->group(function (): void {
+        Route::get('/user/manage', [UserManagementController::class, 'index'])->name('user.manage');
+        Route::post('/user/manage', [UserManagementController::class, 'store'])->name('user.manage.store');
+        Route::patch('/user/manage/{user}/status', [UserManagementController::class, 'toggleStatus'])->name('user.manage.status');
+        Route::patch('/user/manage/{user}/role', [UserManagementController::class, 'toggleRole'])->name('user.manage.role');
+        Route::delete('/user/manage/{user}', [UserManagementController::class, 'destroy'])->name('user.manage.destroy');
 
-    Route::view('/project/manage', 'pages.placeholder', ['section' => 'Profile', 'title' => 'Project Management'])
-        ->middleware('admin')
-        ->name('project.manage');
+        Route::view('/project/manage', 'pages.placeholder', ['section' => 'Profile', 'title' => 'Project Management'])
+            ->name('project.manage');
+    });
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });

@@ -84,4 +84,36 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
+
+    document.querySelectorAll('[data-toggle-target]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const targetId = button.getAttribute('data-toggle-target');
+            const target = targetId ? document.getElementById(targetId) : null;
+
+            if (! target) {
+                return;
+            }
+
+            const isHidden = target.classList.contains('hidden');
+            target.classList.toggle('hidden', ! isHidden);
+
+            document.querySelectorAll(`[data-toggle-target="${targetId}"][aria-expanded]`).forEach((trigger) => {
+                trigger.setAttribute('aria-expanded', String(isHidden));
+            });
+
+            if (isHidden) {
+                target.querySelector('input, select, textarea')?.focus();
+            }
+        });
+    });
+
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            const message = form.getAttribute('data-confirm');
+
+            if (message && ! window.confirm(message)) {
+                event.preventDefault();
+            }
+        });
+    });
 });
