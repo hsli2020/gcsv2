@@ -232,4 +232,51 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     });
+
+    document.querySelectorAll('[data-sync-input]').forEach((source) => {
+        const targetId = source.getAttribute('data-sync-input');
+        const target = targetId ? document.getElementById(targetId) : null;
+
+        if (! target) {
+            return;
+        }
+
+        const syncValue = () => {
+            target.value = source.value;
+        };
+
+        source.addEventListener('change', syncValue);
+        source.addEventListener('input', syncValue);
+    });
+
+    document.querySelectorAll('[data-table-filter]').forEach((input) => {
+        const tableId = input.getAttribute('data-table-filter');
+        const table = tableId ? document.getElementById(tableId) : null;
+
+        if (! table) {
+            return;
+        }
+
+        const rows = Array.from(table.querySelectorAll('tbody tr[data-filter-row]'));
+        const emptyRow = table.querySelector('tbody tr[data-filter-empty]');
+
+        input.addEventListener('input', () => {
+            const query = (input.value || '').trim().toLowerCase();
+            let visibleCount = 0;
+
+            rows.forEach((row) => {
+                const hay = row.getAttribute('data-filter-row') || '';
+                const matches = query === '' || hay.includes(query);
+                row.classList.toggle('hidden', ! matches);
+
+                if (matches) {
+                    visibleCount += 1;
+                }
+            });
+
+            if (emptyRow) {
+                emptyRow.classList.toggle('hidden', visibleCount > 0);
+            }
+        });
+    });
 });
