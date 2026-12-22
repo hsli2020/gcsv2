@@ -26,6 +26,7 @@ class DailyReport
             $date = date('Y-m-d', strtotime('-1 day'));
         }
 
+        $date = '2025-09-21';
         $result = DB::table('daily_reports')->where('date', $date)->first();
         if ($result) {
             $report = json_decode($result->report, true);

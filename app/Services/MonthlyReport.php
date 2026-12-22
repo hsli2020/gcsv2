@@ -26,6 +26,7 @@ class MonthlyReport
             $month = date('Y-m', strtotime('-1 month'));
         }
 
+        $month = '2025-08';
         $result = DB::table('monthly_reports')->where('month', $month)->first();
         if ($result) {
             $report = json_decode($result->report, true);

@@ -6,6 +6,10 @@ use App\Http\Controllers\Project\ProjectMapController;
 use App\Http\Controllers\User\PasswordController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\UserManagementController;
+use App\Http\Controllers\Report\DailyReportController;
+use App\Http\Controllers\Report\MonthlyReportController;
+use App\Http\Controllers\Budget\BudgetReportController;
+
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
@@ -29,9 +33,13 @@ Route::middleware('auth')->group(function (): void {
     Route::view('/project/camera/1485-lasalle', 'pages.placeholder', ['section' => 'Camera', 'title' => '1485 Lasalle'])->name('project.camera.1485-lasalle');
     Route::view('/project/camera/12035-hwy-17', 'pages.placeholder', ['section' => 'Camera', 'title' => '12035 Hwy17'])->name('project.camera.12035-hwy-17');
 
-    Route::view('/report/daily', 'pages.placeholder', ['section' => 'Report', 'title' => 'Daily Report'])->name('report.daily');
-    Route::view('/report/monthly', 'pages.placeholder', ['section' => 'Report', 'title' => 'Monthly Report'])->name('report.monthly');
-    Route::view('/report/budget', 'pages.placeholder', ['section' => 'Report', 'title' => 'Monthly Budgets'])->name('report.budget');
+    Route::get('/report/daily', [DailyReportController::class, 'index'])->name('report.daily');
+    Route::post('/report/daily/download', [DailyReportController::class, 'download'])->name('report.daily.download');
+
+    Route::get('/report/monthly', [MonthlyReportController::class, 'index'])->name('report.monthly');
+    Route::post('/report/monthly/download', [MonthlyReportController::class, 'download'])->name('report.monthly.download');
+
+    Route::get('/report/budget', [BudgetReportController::class, 'index'])->name('report.budget');
 
     Route::view('/project/export', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Data Exporting'])->name('project.export');
     Route::view('/project/export-daily', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Daily Data Exporting'])->name('project.export-daily');
