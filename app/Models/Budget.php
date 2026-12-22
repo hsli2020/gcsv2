@@ -2,22 +2,65 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Budget extends Model
 {
-    public $table = "monthly_budget";
+    /**
+     * The table associated with the model.
+     *
+     * @var string
+     */
+    protected $table = 'monthly_budget';
 
-    //Budget::where('project_id', 1)
-    //  ->where('year', 2017)
-    //  ->where('month', 1)
-    //  ->first();
+    /**
+     * Indicates if the model should be timestamped.
+     *
+     * @var bool
+     */
+    public $timestamps = false;
 
-    // Budget::of(1, 2022, 1)->first()
-    protected function scopeOf(Builder $query, $project, $year, $month): void
+    /**
+     * Get the project associated with this monthly budget entry.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
     {
-        $query->where('project_id', $project)
-              ->where('year', $year)
-              ->where('month', $month);
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    /**
+     * Scope a query to a specific project, year, and month.
+     *
+     * @param  Builder<Budget>  $query
+     * @return Builder<Budget>
+     */
+    #[Scope]
+    protected function of(Builder $query, int $projectId, int $year, int $month): Builder
+    {
+        return $query
+            ->where('project_id', $projectId)
+            ->where('year', $year)
+            ->where('month', $month);
+    }
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'project_id' => 'integer',
+            'year' => 'integer',
+            'month' => 'integer',
+            'budget' => 'float',
+            'insolation' => 'float',
+        ];
     }
 }
