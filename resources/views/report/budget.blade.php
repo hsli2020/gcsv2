@@ -37,26 +37,6 @@
             </div>
         </div>
 
-        <!-- Summary Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="rounded-lg bg-white dark:bg-[#161615] border border-stone-200/90 dark:border-white/10 p-4 flex flex-col gap-1">
-                <span class="text-xs font-medium text-stone-500 dark:text-stone-400">Monthly Entries</span>
-                <span class="text-2xl font-semibold tracking-tight text-[#1b1b18] dark:text-white tabular-nums">{{ $summary['records'] }}</span>
-            </div>
-            <div class="rounded-lg bg-white dark:bg-[#161615] border border-stone-200/90 dark:border-white/10 p-4 flex flex-col gap-1">
-                <span class="text-xs font-medium text-stone-500 dark:text-stone-400">Years Covered</span>
-                <span class="text-2xl font-semibold tracking-tight text-[#1b1b18] dark:text-white tabular-nums">{{ $summary['years'] }}</span>
-            </div>
-            <div class="rounded-lg bg-white dark:bg-[#161615] border border-stone-200/90 dark:border-white/10 p-4 flex flex-col gap-1">
-                <span class="text-xs font-medium text-stone-500 dark:text-stone-400">Total Budget (kWh)</span>
-                <span class="text-2xl font-semibold tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums">{{ $summary['total_budget'] }}</span>
-            </div>
-            <div class="rounded-lg bg-white dark:bg-[#161615] border border-stone-200/90 dark:border-white/10 p-4 flex flex-col gap-1">
-                <span class="text-xs font-medium text-stone-500 dark:text-stone-400">Total Insolation (kWh/m<sup>2</sup>)</span>
-                <span class="text-2xl font-semibold tracking-tight text-amber-600 dark:text-amber-400 tabular-nums">{{ $summary['total_insolation'] }}</span>
-            </div>
-        </div>
-
         <!-- Filter Toolbar + Budget Table -->
         <section class="rounded-xl bg-white dark:bg-[#161615] border border-stone-200/90 dark:border-white/10 shadow-xs overflow-hidden flex flex-col">
             <form method="GET" action="{{ route('report.budget') }}" class="p-4 border-b border-stone-200/80 dark:border-white/10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
