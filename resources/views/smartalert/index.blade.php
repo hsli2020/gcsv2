@@ -164,7 +164,7 @@
                                 </td>
                             </tr>
 
-                            <tr id="{{ $panelId }}" data-accordion-panel class="hidden bg-stone-50/60 dark:bg-white/[0.015]">
+                            <tr id="{{ $panelId }}" data-accordion-panel class="hidden bg-gray-200 dark:bg-white/[0.015]">
                                 <td colspan="8" class="p-4">
                                     <div class="rounded-lg border border-stone-200/80 dark:border-white/10 bg-white dark:bg-[#121415] overflow-x-auto">
                                         <table class="w-full text-left border-collapse text-xs">
