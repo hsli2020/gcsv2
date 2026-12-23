@@ -279,4 +279,92 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    const setAccordionState = (panelId, open) => {
+        const panel = document.getElementById(panelId);
+
+        if (! panel) {
+            return;
+        }
+
+        panel.classList.toggle('hidden', ! open);
+
+        document.querySelectorAll(`[data-accordion-toggle="${panelId}"]`).forEach((trigger) => {
+            if (trigger.hasAttribute('aria-expanded')) {
+                trigger.setAttribute('aria-expanded', String(open));
+            }
+
+            trigger.querySelector('[data-accordion-chevron]')?.classList.toggle('rotate-90', open);
+        });
+    };
+
+    document.querySelectorAll('[data-accordion-toggle]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const panelId = button.getAttribute('data-accordion-toggle');
+            const panel = panelId ? document.getElementById(panelId) : null;
+
+            if (! panel) {
+                return;
+            }
+
+            setAccordionState(panelId, panel.classList.contains('hidden'));
+        });
+    });
+
+    document.querySelectorAll('[data-accordion-expand-all]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const containerId = button.getAttribute('data-accordion-expand-all');
+            const container = containerId ? document.getElementById(containerId) : null;
+
+            container?.querySelectorAll('[data-accordion-panel]').forEach((panel) => {
+                if (panel.id) {
+                    setAccordionState(panel.id, true);
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('[data-accordion-collapse-all]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const containerId = button.getAttribute('data-accordion-collapse-all');
+            const container = containerId ? document.getElementById(containerId) : null;
+
+            container?.querySelectorAll('[data-accordion-panel]').forEach((panel) => {
+                if (panel.id) {
+                    setAccordionState(panel.id, false);
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll('[data-alert-group-filter]').forEach((input) => {
+        const tableId = input.getAttribute('data-alert-group-filter');
+        const table = tableId ? document.getElementById(tableId) : null;
+
+        if (! table) {
+            return;
+        }
+
+        const groups = Array.from(table.querySelectorAll('tbody[data-alert-group]'));
+        const emptyBody = table.querySelector('tbody[data-alert-group-empty]');
+
+        input.addEventListener('input', () => {
+            const query = (input.value || '').trim().toLowerCase();
+            let visibleCount = 0;
+
+            groups.forEach((group) => {
+                const hay = group.getAttribute('data-alert-group') || '';
+                const matches = query === '' || hay.includes(query);
+                group.classList.toggle('hidden', ! matches);
+
+                if (matches) {
+                    visibleCount += 1;
+                }
+            });
+
+            if (emptyBody) {
+                emptyBody.classList.toggle('hidden', visibleCount > 0);
+            }
+        });
+    });
 });
