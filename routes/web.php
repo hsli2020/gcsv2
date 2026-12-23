@@ -10,6 +10,9 @@ use App\Http\Controllers\DailyReportController;
 use App\Http\Controllers\MonthlyReportController;
 use App\Http\Controllers\BudgetReportController;
 use App\Http\Controllers\SmartAlertController;
+use App\Http\Controllers\ExportController;
+use App\Http\Controllers\ExportDailyController;
+use App\Http\Controllers\ExportCombinerController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -42,9 +45,15 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/report/budget', [BudgetReportController::class, 'index'])->name('report.budget');
 
-    Route::view('/project/export', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Data Exporting'])->name('project.export');
-    Route::view('/project/export-daily', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Daily Data Exporting'])->name('project.export-daily');
-    Route::view('/project/export-combiner', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Combiner Data Exporting'])->name('project.export-combiner');
+    Route::get('/project/export', [ExportController::class, 'index'])->name('project.export');
+    Route::post('/project/export/download', [ExportController::class, 'download'])->name('project.export.download');
+
+    Route::get('/project/export-daily', [ExportDailyController::class, 'index'])->name('project.export-daily');
+    Route::post('/project/export-daily/download', [ExportDailyController::class, 'download'])->name('project.export-daily.download');
+
+    Route::get('/project/export-combiner', [ExportCombinerController::class, 'index'])->name('project.export-combiner');
+    Route::post('/project/export-combiner/download', [ExportCombinerController::class, 'download'])->name('project.export-combiner.download');
+
     Route::view('/project/compare', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Analytic Tool'])->name('project.compare');
 
     Route::get('/project/alert', [SmartAlertController::class, 'index'])->name('project.alert');
