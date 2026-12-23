@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Budget;
+namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Budget;
@@ -21,6 +21,7 @@ class BudgetReportController extends Controller
             ->get(['id', 'name']);
 
         $requestedId = $request->query('id');
+        $requestedId = 1;
         $selectedProject = is_numeric($requestedId)
             ? $projects->firstWhere('id', (int) $requestedId)
             : null;

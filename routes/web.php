@@ -1,14 +1,14 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Dashboard\DashboardController;
-use App\Http\Controllers\Project\ProjectMapController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProjectMapController;
 use App\Http\Controllers\User\PasswordController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\UserManagementController;
-use App\Http\Controllers\Report\DailyReportController;
-use App\Http\Controllers\Report\MonthlyReportController;
-use App\Http\Controllers\Budget\BudgetReportController;
+use App\Http\Controllers\DailyReportController;
+use App\Http\Controllers\MonthlyReportController;
+use App\Http\Controllers\BudgetReportController;
 use App\Http\Controllers\SmartAlertController;
 
 use Illuminate\Support\Facades\Route;
