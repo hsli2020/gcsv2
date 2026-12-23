@@ -9,6 +9,7 @@ use App\Http\Controllers\User\UserManagementController;
 use App\Http\Controllers\Report\DailyReportController;
 use App\Http\Controllers\Report\MonthlyReportController;
 use App\Http\Controllers\Budget\BudgetReportController;
+use App\Http\Controllers\SmartAlertController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -45,7 +46,10 @@ Route::middleware('auth')->group(function (): void {
     Route::view('/project/export-daily', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Daily Data Exporting'])->name('project.export-daily');
     Route::view('/project/export-combiner', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Combiner Data Exporting'])->name('project.export-combiner');
     Route::view('/project/compare', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Analytic Tool'])->name('project.compare');
-    Route::view('/project/alert', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Smart Alerts'])->name('project.alert');
+
+    Route::get('/project/alert', [SmartAlertController::class, 'index'])->name('project.alert');
+    Route::get('/smart-alert', [SmartAlertController::class, 'index'])->name('smart.alert');
+
     Route::get('/project/map', ProjectMapController::class)->name('project.map');
     Route::view('/project/analysis', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Analysis'])->name('project.analysis');
 
