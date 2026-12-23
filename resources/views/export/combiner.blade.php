@@ -1,43 +1,135 @@
 <x-layouts.app title="Combiner Data Exporting">
+    <div class="w-full max-w-3xl self-start flex flex-col gap-6">
+        <!-- Header -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="flex flex-col gap-1">
+                <span class="text-xs font-semibold uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                    Tools
+                </span>
+                <h1 class="text-2xl font-semibold tracking-tight text-[#1b1b18] dark:text-[#EDEDEC]">
+                    Combiner Data Exporting
+                </h1>
+                <p class="text-sm text-[#706f6c] dark:text-[#A1A09A]">
+                    Export raw combiner box string current telemetry packaged as a ZIP archive of CSV files.
+                </p>
+            </div>
 
-    <div class="py-12">
-        <div class="mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-12 text-gray-900">
-
-                    <div class="mb-4 w-[40em] mx-auto">
-                        <form method="GET">
-                            <div class="mb-3">
-                                <label class="inline-block w-[10em]"><b>Project</b></label>
-                                <select class="select border" name="project">
-                                    <option value="0" selected>Select Project</option>
-                                    @foreach ($projects as $project)
-                                    <option value="{{ $project->id }}">{{ $project->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="inline-block w-[10em]"><b>Start Date</b></label>
-                                <input class="input border" name="start-time" required type="date">
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="inline-block w-[10em]"><b>End Date</b></label>
-                                <input class="input border" name="end-time" required type="date">
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="inline-block w-[10em]"></label>
-                                <button type="submit" class="btn btn-info w-3/4">Export/Download</button>
-                            </div>
-                        </form>
-                    </div>
-
-
-                </div>
+            <div class="inline-flex items-center self-start sm:self-auto rounded-md border border-stone-200 dark:border-white/10 bg-white dark:bg-[#161615] p-0.5 text-xs font-medium shrink-0">
+                <a
+                    href="{{ route('project.export') }}"
+                    class="px-3 py-1.5 rounded-sm text-stone-600 dark:text-stone-300 hover:text-[#1b1b18] dark:hover:text-white transition-colors"
+                >
+                    Telemetry
+                </a>
+                <a
+                    href="{{ route('project.export-daily') }}"
+                    class="px-3 py-1.5 rounded-sm text-stone-600 dark:text-stone-300 hover:text-[#1b1b18] dark:hover:text-white transition-colors"
+                >
+                    Daily
+                </a>
+                <a
+                    href="{{ route('project.export-combiner') }}"
+                    class="px-3 py-1.5 rounded-sm bg-[#161614] text-white dark:bg-amber-400 dark:text-stone-950"
+                >
+                    Combiner
+                </a>
             </div>
         </div>
-    </div>
 
+        @if (session('error'))
+            <div class="px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/25 text-sm text-red-800 dark:text-red-300" role="alert">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        <!-- Export Form Card -->
+        <section class="rounded-xl bg-white dark:bg-[#161615] border border-stone-200/90 dark:border-white/10 p-6 sm:p-8 shadow-xs flex flex-col gap-6">
+            <div class="flex flex-col gap-1">
+                <h2 class="text-base font-semibold text-[#1b1b18] dark:text-[#EDEDEC]">
+                    Combiner Export Parameters
+                </h2>
+                <p class="text-sm text-[#706f6c] dark:text-[#A1A09A]">
+                    Select a project and date range to download combiner box CSV files in a single archive.
+                </p>
+            </div>
+
+            <form method="POST" action="{{ route('project.export-combiner.download') }}" class="flex flex-col gap-5">
+                @csrf
+
+                <div class="flex flex-col gap-1.5">
+                    <label for="export-combiner-project" class="text-sm font-medium text-[#1b1b18] dark:text-[#EDEDEC]">
+                        Project
+                    </label>
+                    <select
+                        id="export-combiner-project"
+                        name="project"
+                        required
+                        class="w-full px-3.5 py-2 text-sm rounded-md bg-[#FDFDFC] dark:bg-[#0a0a0a] border border-stone-300 dark:border-[#3E3E3A] text-[#1b1b18] dark:text-[#EDEDEC] focus:outline-none focus:border-amber-500 dark:focus:border-amber-400"
+                    >
+                        <option value="">Select a project...</option>
+                        @foreach ($projects as $project)
+                            <option value="{{ $project->id }}" @selected((string) old('project') === (string) $project->id)>
+                                {{ $project->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('project')
+                        <p class="text-xs text-[#f53003] dark:text-[#FF4433]">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="export-combiner-start-time" class="text-sm font-medium text-[#1b1b18] dark:text-[#EDEDEC]">
+                            Start Date
+                        </label>
+                        <input
+                            id="export-combiner-start-time"
+                            type="date"
+                            name="start-time"
+                            value="{{ old('start-time', $defaultStartDate) }}"
+                            required
+                            class="w-full px-3.5 py-2 text-sm rounded-md bg-[#FDFDFC] dark:bg-[#0a0a0a] border border-stone-300 dark:border-[#3E3E3A] text-[#1b1b18] dark:text-[#EDEDEC] focus:outline-none focus:border-amber-500 dark:focus:border-amber-400"
+                        >
+                        @error('start-time')
+                            <p class="text-xs text-[#f53003] dark:text-[#FF4433]">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="export-combiner-end-time" class="text-sm font-medium text-[#1b1b18] dark:text-[#EDEDEC]">
+                            End Date
+                        </label>
+                        <input
+                            id="export-combiner-end-time"
+                            type="date"
+                            name="end-time"
+                            value="{{ old('end-time', $defaultEndDate) }}"
+                            required
+                            class="w-full px-3.5 py-2 text-sm rounded-md bg-[#FDFDFC] dark:bg-[#0a0a0a] border border-stone-300 dark:border-[#3E3E3A] text-[#1b1b18] dark:text-[#EDEDEC] focus:outline-none focus:border-amber-500 dark:focus:border-amber-400"
+                        >
+                        @error('end-time')
+                            <p class="text-xs text-[#f53003] dark:text-[#FF4433]">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-stone-200/80 dark:border-white/10">
+                    <p class="text-xs text-stone-500 dark:text-stone-400">
+                        Downloads a <code class="font-mono">.zip</code> archive containing CSV logs per combiner device (EST).
+                    </p>
+
+                    <button
+                        type="submit"
+                        class="inline-flex items-center justify-center gap-2 cursor-pointer px-5 py-2 rounded-md bg-amber-500 hover:bg-amber-600 text-stone-950 font-medium text-sm transition-colors shadow-xs shrink-0"
+                    >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3v12M7 10l5 5 5-5M5 20h14" />
+                        </svg>
+                        <span>Export &amp; Download</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
 </x-layouts.app>
