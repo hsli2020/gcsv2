@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectMapController;
+use App\Http\Controllers\ProjectDetailsController;
 use App\Http\Controllers\User\PasswordController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\UserManagementController;
@@ -55,6 +56,9 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/project/export-combiner/download', [ExportCombinerController::class, 'download'])->name('project.export-combiner.download');
 
     Route::view('/project/compare', 'pages.placeholder', ['section' => 'Tools', 'title' => 'Analytic Tool'])->name('project.compare');
+    Route::get('/project/details/{project}', [ProjectDetailsController::class, 'index'])
+        ->whereNumber('project')
+        ->name('project.details');
 
     Route::get('/project/alert', [SmartAlertController::class, 'index'])->name('project.alert');
     Route::get('/smart-alert', [SmartAlertController::class, 'index'])->name('smart.alert');
